@@ -1,10 +1,18 @@
 import json
+from urllib.parse import quote
 
 import requests
 
 __all__ = ['IAMPORT_API_URL', 'Iamport']
 
 IAMPORT_API_URL = 'https://api.iamport.kr/'
+
+
+def _path_segment(value):
+    value = str(value)
+    if value in ('.', '..'):
+        raise ValueError('A path segment cannot be a dot segment')
+    return quote(value, safe='')
 
 
 class Iamport(object):
@@ -74,15 +82,19 @@ class Iamport(object):
         return self.get_response(response)
 
     def find_by_status(self, status, **params):
-        url = '{}payments/status/{}'.format(self.imp_url, status)
+        url = '{}payments/status/{}'.format(
+            self.imp_url, _path_segment(status)
+        )
         return self._get(url, params=params)
 
     def find_by_merchant_uid(self, merchant_uid):
-        url = '{}payments/find/{}'.format(self.imp_url, merchant_uid)
+        url = '{}payments/find/{}'.format(
+            self.imp_url, _path_segment(merchant_uid)
+        )
         return self._get(url)
 
     def find_by_imp_uid(self, imp_uid):
-        url = '{}payments/{}'.format(self.imp_url, imp_uid)
+        url = '{}payments/{}'.format(self.imp_url, _path_segment(imp_uid))
         return self._get(url)
 
     def find(self, **kwargs):
@@ -123,15 +135,21 @@ class Iamport(object):
         for key in ['customer_uid', 'card_number', 'expiry', 'birth']:
             if key not in kwargs:
                 raise KeyError('Essential parameter is missing!: %s' % key)
-        url = '{}subscribe/customers/{}'.format(self.imp_url, customer_uid)
+        url = '{}subscribe/customers/{}'.format(
+            self.imp_url, _path_segment(customer_uid)
+        )
         return self._post(url, kwargs)
 
     def customer_get(self, customer_uid):
-        url = '{}subscribe/customers/{}'.format(self.imp_url, customer_uid)
+        url = '{}subscribe/customers/{}'.format(
+            self.imp_url, _path_segment(customer_uid)
+        )
         return self._get(url)
 
     def customer_delete(self, customer_uid):
-        url = '{}subscribe/customers/{}'.format(self.imp_url, customer_uid)
+        url = '{}subscribe/customers/{}'.format(
+            self.imp_url, _path_segment(customer_uid)
+        )
         return self._delete(url)
 
     def pay_foreign(self, **kwargs):
@@ -157,7 +175,7 @@ class Iamport(object):
 
     def pay_schedule_get(self, merchant_id):
         url = '{}subscribe/payments/schedule/{}'.format(
-            self.imp_url, merchant_id
+            self.imp_url, _path_segment(merchant_id)
         )
         return self._get(url)
 
@@ -212,19 +230,25 @@ class Iamport(object):
         return self._post(url, payload)
 
     def prepare_validate(self, merchant_uid, amount):
-        url = '{}payments/prepare/{}'.format(self.imp_url, merchant_uid)
+        url = '{}payments/prepare/{}'.format(
+            self.imp_url, _path_segment(merchant_uid)
+        )
         response = self._get(url)
         response_amount = response.get('amount')
         return response_amount == amount
 
     def revoke_vbank_by_imp_uid(self, imp_uid):
-        url = '{}vbanks/{}'.format(self.imp_url, imp_uid)
+        url = '{}vbanks/{}'.format(self.imp_url, _path_segment(imp_uid))
         return self._delete(url)
 
     def find_certification(self, imp_uid):
-        url = '{}certifications/{}'.format(self.imp_url, imp_uid)
+        url = '{}certifications/{}'.format(
+            self.imp_url, _path_segment(imp_uid)
+        )
         return self._get(url)
 
     def cancel_certification(self, imp_uid):
-        url = '{}certifications/{}'.format(self.imp_url, imp_uid)
+        url = '{}certifications/{}'.format(
+            self.imp_url, _path_segment(imp_uid)
+        )
         return self._delete(url)
