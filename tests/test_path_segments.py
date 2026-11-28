@@ -25,13 +25,23 @@ def test_customer_payments_encodes_only_the_path_segment(client, customer_id,
     )
 
 
-@pytest.mark.parametrize('dot_segment', ['.', '..'])
-def test_payment_lookup_rejects_dot_segments_before_dispatch(client,
-                                                            dot_segment):
+@pytest.mark.parametrize('segment', ['', '.', '..'])
+def test_payment_lookup_rejects_invalid_segments(client, segment):
     client._get = Mock()
     with pytest.raises(ValueError):
-        client.find_by_imp_uid(dot_segment)
+        client.find_by_imp_uid(segment)
     client._get.assert_not_called()
+
+
+@pytest.mark.parametrize('method, route', [
+    ('find_by_merchant_uid', 'find'), ('find_all_by_merchant_uid', 'findAll'),
+])
+def test_empty_optional_status_is_omitted(client, method, route):
+    client._get = Mock()
+    getattr(client, method)('order', status='', page=2)
+    client._get.assert_called_once_with(
+        'https://example.test/payments/{}/order'.format(route), {'page': 2},
+    )
 
 
 def test_merchant_and_status_each_occupy_one_segment(client):

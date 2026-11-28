@@ -10,6 +10,8 @@ IAMPORT_API_URL = 'https://api.iamport.kr/'
 
 def _path_segment(value):
     value = str(value)
+    if value == '':
+        raise ValueError('A path segment cannot be empty')
     if value in ('.', '..'):
         raise ValueError('A path segment cannot be a dot segment')
     return quote(value, safe='')
@@ -108,7 +110,7 @@ class Iamport(object):
         url = '{}payments/find/{}'.format(
             self.imp_url, _path_segment(merchant_uid)
         )
-        if status is not None:
+        if status is not None and status != '':
             url = '{}/{}'.format(url, _path_segment(status))
         return self._get(url, kwargs)
 
@@ -116,7 +118,7 @@ class Iamport(object):
         url = '{}payments/findAll/{}'.format(
             self.imp_url, _path_segment(merchant_uid)
         )
-        if status is not None:
+        if status is not None and status != '':
             url = '{}/{}'.format(url, _path_segment(status))
         return self._get(url, kwargs)
 
