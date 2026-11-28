@@ -10,6 +10,8 @@ IAMPORT_API_URL = 'https://api.iamport.kr/'
 
 def _path_segment(value):
     value = str(value)
+    if value == '':
+        raise ValueError('A path segment cannot be empty')
     if value in ('.', '..'):
         raise ValueError('A path segment cannot be a dot segment')
     return quote(value, safe='')

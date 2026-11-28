@@ -23,8 +23,8 @@ def test_customer_lookup_encodes_one_segment(client, value, encoded):
     )
 
 
-@pytest.mark.parametrize('value', ['.', '..'])
-def test_payment_lookup_rejects_dot_segments(client, value):
+@pytest.mark.parametrize('value', ['', '.', '..'])
+def test_payment_lookup_rejects_invalid_segments(client, value):
     client._get = Mock()
     with pytest.raises(ValueError):
         client.find_by_imp_uid(value)
